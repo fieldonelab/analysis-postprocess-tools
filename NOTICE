@@ -1,0 +1,7 @@
+# 라이선스 적용 범위 안내
+
+[LICENSE](LICENSE)는 표준 MIT 본문입니다(GitHub 가 인식하도록 본문만 둠). 적용 범위에 대한 안내는 아래와 같습니다.
+
+코드(src/, tests/, tools/)에 적용된다. tests/fixtures/ 의 forceCoeffs.dat 는 fieldonelab/simulation-cases 의 결과 파일(그림·문서 라이선스
+CC BY 4.0, 출처 필드원랩)이며 tests/fixtures/README.md 에 출처를 적었다. 그 밖의 fixtures 는 이 저장소에서 CalculiX(GPL-2.0+)를 돌려 만든
+**결과 파일**이다(해석기 코드는 포함하지 않음).
