@@ -1,5 +1,8 @@
 # analysis-postprocess-tools (`apost`)
 
+[![test](https://github.com/fieldonelab/analysis-postprocess-tools/actions/workflows/test.yml/badge.svg)](https://github.com/fieldonelab/analysis-postprocess-tools/actions/workflows/test.yml)
+[![license: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
+
 공개 해석 결과를 **보고서에 쓸 수 있는 숫자와 그림**으로 바꾸는 Python 후처리 도구입니다. 입력은 오픈소스 솔버의 출력 — OpenFOAM `forceCoeffs.dat`, CalculiX `.frd`/`.dat`(`simulation-cases` 예제 형식) — 이며 상용 솔버 형식은 다루지 않습니다.
 
 > 필드원랩이 직접 만든 **견본**입니다. 허용응력·요구 안전율은 사용자가 정하는 값이며 이 저장소에 재료 데이터는 없습니다.
@@ -9,14 +12,29 @@
 | 힘 계수 수렴·평균 | `apost forces` · `read_force_coeffs` `window_stats` `convergence` | 마지막 N 행 평균 ± 표준편차, 직전 창과의 차이·창 안 흐름·요동 폭, **자기상관을 고려한 평균의 표준오차**, 기준값 대비 % |
 | 응력 추출·안전율 표 | `apost stress` · `read_frd` `von_mises` `safety_table` | 폰미제스·주응력·트레스카, 좌표 구간별 최대·p99·평균, 안전율 = 허용응력 / σvm, 판정 |
 | 보고서 그림 일괄 | `apost report` | 계수 이력+이동 평균+평균 창, 창 크기 민감도, 응력 분포(투영)·누적분포, 구역별 안전율 막대, `summary.md`·CSV |
+| **일반 CSV → 보고서** | `apost csv` · `read_csv` `column_stats` | 열 이름이 있는 숫자 CSV(설계 스윕 등)의 열별 최소·최대·평균·p95, 한계값 판정·여유, 열별 그래프, `summary_csv.md` |
 | 반력 합 | `read_dat_blocks` `total_force` | `*NODE PRINT` 반력의 합(힘 평형 확인) |
 
-## 시험으로 확인한 것 (pytest 30개)
+## 시험으로 확인한 것 (pytest, CI 에서 커버리지 보고)
 - **실제 OpenFOAM 출력**(simulation-cases 의 Ahmed body `forceCoeffs.dat`)에서 마지막 500회 Cd = **0.3059 ± 0.0066** → 그 저장소 README 의 「0.306 ± 0.007, 실험 0.285 대비 +7.3 %」와 일치.
 - **실제 CalculiX 2.21 출력**(직육면체 외팔보, 20절점 육면체 40개)이 보 이론과 맞음: x=50 mm 윗면 σxx **29.996 MPa**(이론 30), 끝단 처짐 0.1891 mm(이론 0.1905, −0.7 %), 반력 합 99.99998 N(하중 100 N).
 - 폰미제스·주응력·트레스카의 닫힌 식(단축·순수 전단·등방·회전 불변), 안전율 판정 분기, 파서 오류 메시지, CLI·보고서 산출물.
 
 ## 써 보기
+
+**3줄 재현** (예제 데이터는 합성 자료 — 실제 해석 결과가 아님)
+
+```sh
+pip install -e ".[dev]" && pytest -q --cov=apost
+python tools/gen_fake_sweep.py            # examples/fake_sweep.csv (가짜 두께 스윕, 씨앗 고정)
+apost csv examples/fake_sweep.csv --x thickness_mm --limit max_stress_MPa=250 --limit max_defl_mm=3 --out out_csv
+```
+
+![가짜 스윕 CSV 보고서 그림](figures/csv_columns_fake_sweep.png)
+
+위 그림은 `tools/gen_fake_sweep.py` 가 만든 **합성 자료**(응력 ∝ 1/t², 처짐 ∝ 1/t³)로 그렸고, 한계값 250 MPa·3 mm 은 예시로 가정한 값입니다. 한계 판정은 `최대 ≤ 한계` 이며 여유 = 한계/최대 − 1 입니다.
+
+전체 흐름(솔버 형식):
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]" && pytest -q

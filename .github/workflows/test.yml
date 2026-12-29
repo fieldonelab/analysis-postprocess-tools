@@ -16,4 +16,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: pip install -e ".[dev]"
-      - run: pytest -q
+      - run: pytest -q --cov=apost --cov-report=term-missing
+      - name: Coverage summary
+        if: matrix.python == '3.12'
+        run: python -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
