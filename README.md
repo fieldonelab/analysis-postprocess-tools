@@ -46,4 +46,4 @@ safety_table(vm, slices(f.coords_for(b), "x", 5), allowable=250.0, required_sf=1
 `src/apost/` — `foam.py`(forceCoeffs·통계) · `frd.py`(CalculiX .frd) · `dat.py`(.dat 반력) · `inp.py`(절점 집합) · `stress.py`(응력·안전율) · `report.py`(그림) · `cli.py`. 시험 자료의 출처: [tests/fixtures/README.md](tests/fixtures/README.md). 시험 자료 생성: `tools/gen_cantilever.py`. 벤치마킹·라이선스: [docs/benchmark.md](docs/benchmark.md).
 
 ## 라이선스
-코드 [MIT](LICENSE). `tests/fixtures/forceCoeffs.dat` 는 simulation-cases 의 결과 파일(CC BY 4.0, 출처 필드원랩). 문의: contact@fieldonelab.com · https://fieldonelab.com
+코드 [MIT](LICENSE)(적용 범위 안내: [NOTICE](NOTICE)). `tests/fixtures/forceCoeffs.dat` 는 simulation-cases 의 결과 파일(CC BY 4.0, 출처 필드원랩). 문의: contact@fieldonelab.com · https://fieldonelab.com
