@@ -1,4 +1,4 @@
-"""apost forces|stress|report"""
+"""apost forces|stress|report|csv"""
 from __future__ import annotations
 
 import argparse
@@ -64,6 +64,9 @@ def main(argv=None) -> int:
     r.add_argument("--frd"); r.add_argument("--yield", dest="yield_strength", type=float); r.add_argument("--required-sf", type=float)
     r.add_argument("--axis", choices=list("xyz"), default="x"); r.add_argument("--bins", type=int, default=5)
     r.add_argument("--inp"); r.add_argument("--exclude-set", action="append"); r.add_argument("--out", default="out")
+    c = sub.add_parser("csv", help="열 이름이 있는 해석 결과 CSV → 통계 표·그림·summary_csv.md")
+    c.add_argument("file"); c.add_argument("--x", required=True, help="가로축 열 이름"); c.add_argument("--cols", help="쉼표로 구분한 열(기본: x 를 뺀 전부)")
+    c.add_argument("--limit", action="append", default=[], metavar="COL=VALUE", help="한계값(허용응력 등, 사용자가 정함). 여러 번 가능"); c.add_argument("--title", default=""); c.add_argument("--out", default="out")
     a = ap.parse_args(argv)
 
     if a.cmd == "forces":
@@ -81,6 +84,17 @@ def main(argv=None) -> int:
     if a.cmd == "stress":
         _, _, _, _, table, _ = _stress(a)
         print(table.to_markdown(), end="")
+        return 0
+    if a.cmd == "csv":
+        from .csvreport import make_csv_report
+        limits = {}
+        for item in a.limit:
+            k, _, v = item.partition("=")
+            if not v:
+                raise SystemExit(f"--limit 는 COL=VALUE 형식입니다: {item!r}")
+            limits[k] = float(v)
+        made = make_csv_report(a.file, a.x, a.cols.split(",") if a.cols else None, a.out, limits, a.title)
+        print(f"{a.out}/ 에 {', '.join(made)} 를 만들었습니다")
         return 0
     # report
     from .report import make_all
