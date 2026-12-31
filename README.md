@@ -1,3 +1,5 @@
+[English](README.en.md) | [한국어](README.md)
+
 # analysis-postprocess-tools (`apost`)
 
 [![test](https://github.com/fieldonelab/analysis-postprocess-tools/actions/workflows/test.yml/badge.svg)](https://github.com/fieldonelab/analysis-postprocess-tools/actions/workflows/test.yml)
@@ -65,3 +67,5 @@ safety_table(vm, slices(f.coords_for(b), "x", 5), allowable=250.0, required_sf=1
 
 ## 라이선스
 코드 [MIT](LICENSE)(적용 범위 안내: [NOTICE](NOTICE)). `tests/fixtures/forceCoeffs.dat` 는 simulation-cases 의 결과 파일(CC BY 4.0, 출처 필드원랩). 문의: contact@fieldonelab.com · https://fieldonelab.com
+
+한국어 README를 고치면 README.en.md도 함께 고칩니다.
